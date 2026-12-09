@@ -1,0 +1,32 @@
+package com.kizitonwose.calendar.sample.utils
+
+import android.graphics.Point
+import android.graphics.Rect
+import android.view.View
+import androidx.annotation.IdRes
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.platform.app.InstrumentationRegistry
+import java.lang.Thread.sleep
+
+internal fun View.getRectInWindow(): Rect {
+    val point = getLocationInWindow()
+    return Rect(point.x, point.y, point.x + width, point.y + height)
+}
+
+internal fun View.getLocationInWindow(): Point {
+    val location = IntArray(2).apply(::getLocationInWindow)
+    return Point(location[0], location[1])
+}
+
+internal fun runOnMain(action: () -> Unit) {
+    InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+}
+
+internal fun <T : View> ActivityScenarioRule<*>.getView(@IdRes id: Int): T {
+    lateinit var view: T
+    this.scenario.onActivity { activity ->
+        view = activity.findViewById(id)
+    }
+    sleep(1000)
+    return view
+}
